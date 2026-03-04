@@ -1,0 +1,269 @@
+Lahore University of Management Sciences
+School of Science and Engineering, Department of Electrical Engineering
+AI600 – Assignment 2
+The “Quick, Draw!” Challenge: Architecture Search in MLPs
+Name: Muhammad Sami Ul Basit
+Roll No: 25280025
+GitHub: https://github.com/msbasit/AI-600-Assignment-2
+Spring 2026
+
+Muhammad Sami Ul Basit AI600 – Deep Learning, Spring 2026
+Contents
+1 Part A: The Pancake (Width Focus) 3
+1.1 Overview . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+1.2 Model Architecture . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+1.3 Parameter Count . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+1.4 Results . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+1.5 Observations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+2 Part B: The Tower (Depth Focus) 4
+2.1 Overview . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+2.2 Model Architectures . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+2.3 Results . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+2.4 Observations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+3 Part C: The Champion (Architecture + Optimisation) 6
+3.1 Overview . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+3.2 Base Architecture . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+3.3 Experiments and Improvements . . . . . . . . . . . . . . . . . . . . . . . 6
+3.4 Key Findings . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+3.5 Final Champion Model . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+4 Part D: Theoretical Analysis 7
+4.1 Width vs. Depth . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+4.2 Confusion Analysis . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+5 Part E: Report and Rationale 9
+5.1 Architecture Selection Rationale . . . . . . . . . . . . . . . . . . . . . . . 9
+5.2 Combating Overfitting . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+5.3 Training and Validation Curves . . . . . . . . . . . . . . . . . . . . . . . 9
+5.4 Model Comparison Table . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+5.5 Overall Conclusion . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+2
+
+Muhammad Sami Ul Basit AI600 – Deep Learning, Spring 2026
+Part A: The Pancake (Width Focus)
+Overview
+In this experiment, a shallow but wide neural network was trained to investigate whether
+increasing the width of a hidden layer improves performance through raw memorisation
+capacity.
+Model Architecture
+The Pancake model consists of a single hidden layer with a large number of neurons.
+The input layer receives a flattened 28 × 28 image (784 features) and outputs predictions
+for 15 classes. Three widths were evaluated:
+Table 1: Pancake model architectures
+Hidden Layer Size Architecture
+512 784 → 512 → 15
+1024 784 → 1024 → 15
+2048 784 → 2048 → 15
+Parameter Count
+As an example, for the 512-neuron model:
+Input → Hidden: 784 × 512 + 512 = 401,920
+Hidden → Output: 512 × 15 + 15 = 7,695
+Total: 409 ,615 parameters
+Results
+Table 2: Part A – Pancake model results
+Hidden Size Parameters Train Accuracy Val. Accuracy
+512 409,615 98.20% 75.88%
+1024 818,191 99.98% 76.31%
+2048 1,635,343 99.98% 77.36%
+3
+
+Muhammad Sami Ul Basit AI600 – Deep Learning, Spring 2026
+Figure 1: Part A – Loss and Accuracy curves for the Pancake models (H = 512, 1024,
+2048)
+Observations
+Increasing the width of the hidden layer significantly improved training accuracy, reaching
+nearly 100% for the larger models, demonstrating strong memorisation capacity. However,
+the improvement in validation accuracy was relatively small. Increasing the hidden size
+from 512 to 2048 neurons raised validation accuracy only from 75.88% to 77.36%.
+This suggests that although wider networks can memorise the training set extremely well,
+they do not substantially improve generalisation. The largest model also showed slight
+instability in later epochs, indicating overfitting due to excessive capacity.
+Part B: The Tower (Depth Focus)
+Overview
+This experiment explored whether increasing network depth improves performance com-
+pared to simply increasing width. Instead of a single wide layer, the Tower models use
+multiple stacked layers with fewer neurons per layer.
+4
+
+Muhammad Sami Ul Basit AI600 – Deep Learning, Spring 2026
+Model Architectures
+Table 3: Tower model architectures
+Model Architecture
+Tower-1 784 → 128 → 128 → 128 → 128 → 128 → 15
+Tower-2 784 → 256 → 256 → 256 → 256 → 256 → 15
+Tower-3 784 → 512 → 256 → 128 → 128 → 64 → 15
+Results
+Table 4: Part B – Tower model results
+Architecture Parameters Train Accuracy Val. Accuracy
+[128,128,128,128,128] 118,671 95.73% 75.58%
+[256,256,256,256,256] 465,935 97.90% 76.59%
+[512,256,128,128,64] 570,703 98.19% 77.15%
+Figure 2: Part B – Loss and Accuracy curves for the Tower models
+5
+
+Muhammad Sami Ul Basit AI600 – Deep Learning, Spring 2026
+Observations
+The deeper networks achieved strong performance while maintaining reasonable generali-
+sation.
+ The smallest Tower model achieved 95.73% training accuracy and 75.58% validation
+accuracy, demonstrating that even relatively small deep networks can learn useful
+features.
+ Increasing layer width to 256 neurons improved both metrics, reaching 97.90%
+training and 76.59% validation accuracy.
+ The best architecture was the gradually narrowing tower (512 → 256 → 128 →
+128 → 64), achieving 98.19% training and 77.15% validation accuracy. Progres-
+sive compression of features across layers helps the model learn more meaningful
+representations.
+ Compared to the Pancake models, the Tower architectures achieved similar valida-
+tion accuracy with fewer parameters, indicating that depth uses parameters more
+efficiently than width alone.
+Part C: The Champion (Architecture + Optimisation)
+Overview
+The goal of Part C was to design a high-performing model by combining insights from Parts
+A and B, while introducing additional optimisation techniques to improve generalisation
+without relying solely on increased parameter counts.
+Base Architecture
+The Champion model was built using a deep MLP inspired by the best Tower architecture:
+784 → 512 → 256 → 128 → 128 → 64 → 15
+This architecture gradually compresses and refines features across layers, enabling hierarchi-
+cal representation learning. The approximate parameter count is ∼570,703 parameters.
+Experiments and Improvements
+Several modifications were explored incrementally and evaluated independently:
+Table 5: Part C – Champion model ablation study
+Model Variant Key Modification Parameters Val. Accuracy
+Champion Baseline Deep MLP architecture ∼570k ∼77.4%
++ Dropout Dropout regularisation ∼570k ∼79.1%
++ Dropout + GELU GELU instead of ReLU ∼570k ∼79.4%
+Feature-Enhanced Added spatial feature engineering ∼571k ∼79.4%
+Feat. Enh. + Weight Decay L2 regularisation ∼571k ∼78.8%
++ LR Scheduler Learning rate decay ∼571k ∼79.6%
+6
+
+Muhammad Sami Ul Basit AI600 – Deep Learning, Spring 2026
+Figure 3: Part C – Loss and Accuracy curves for all Champion model variants
+Key Findings
+ Dropout produced the largest single improvement in validation accuracy, preventing
+neurons from co-adapting and forcing the model to learn more robust features.
+ GELU activation provided a small improvement over ReLU, likely due to smoother
+gradients during optimisation.
+ Feature engineering (simple spatial statistics from input images) improved repre-
+sentation quality modestly.
+ Weight decay did not significantly improve validation performance for this task.
+ Learning rate scheduling improved training stability and allowed more effective
+convergence during later epochs, yielding the best overall result.
+Final Champion Model
+The final Champion model combines: deep hierarchical architecture, Dropout regular-
+isation, GELU activation, and learning rate scheduling. This configuration achieved
+approximately ∼79.6% validation accuracy with ∼570k parameters.
+Part D: Theoretical Analysis
+Width vs. Depth
+The experiments in Parts A and B explored the effect of network width versus depth on
+model performance.
+In Part A (Pancake models), the networks were shallow but very wide, containing a single
+hidden layer with up to 2048 neurons. Increasing width significantly improved training
+7
+
+Muhammad Sami Ul Basit AI600 – Deep Learning, Spring 2026
+accuracy, reaching nearly 100%, demonstrating strong memorisation capacity. However,
+validation accuracy improved only marginally: even as the parameter count rose from
+∼409k to ∼1.63M, the best validation accuracy improved only from 75.88% to 77.36%.
+In Part B (Tower models), parameters were distributed across multiple layers. The best
+Tower architecture (512 → 256 → 128 → 128 → 64) achieved 77.15% validation accuracy
+with ∼570k parameters, whereas the Pancake-2048 model required ∼1.63M parameters to
+achieve comparable performance.
+These results align with theoretical expectations. According to the Universal Approx-
+imation Theorem , a single hidden layer with sufficient width can approximate any
+continuous function. However, exponentially many neurons may be required, making the
+network parameter-inefficient. In practice, deep architectures are preferred because:
+1. Hierarchical feature learning: Depth allows layers to progressively compose
+low-level features (edges, strokes) into higher-level concepts (shapes, objects), which
+is particularly beneficial for image data.
+2. Parameter efficiency: Deep networks can represent complex functions with far
+fewer parameters than equivalent shallow networks.
+3. Better generalisation: Hierarchically learned features tend to be more transferable
+and robust than features learned by brute-force width expansion.
+Confusion Analysis
+A confusion matrix was generated for the Champion model on the local validation set. The
+dataset contains 15 QuickDraw object classes including apple, basketball, donut, pizza,
+ladder, soccer ball, spider, clock, cookie, wheel, rabbit, mountain, t-shirt, and others.
+Top confused class pairs observed:
+1. Circular objects (basketball / soccer ball / donut / cookie / clock /
+wheel): These classes share similar circular outlines and differ mainly in subtle
+internal details that are difficult to capture in simplified 28 ×28 sketches. This
+confusion is primarily aleatoric uncertainty – the ambiguity originates from the
+inherent visual similarity of the data itself, not solely from model underfitting. A
+more powerful architecture could reduce but not eliminate this confusion.
+2. Food-related classes (pizza / donut / cookie): These drawings frequently
+contain circular shapes with internal patterns, making them visually similar in low-
+resolution representations. Similar to above, this is largely data-driven ambiguity.
+Additional observations:
+ Objects with distinct structural features – such as spider, rabbit, mountain, and
+t-shirt – showed much higher accuracy.
+ Objects consisting of simple lines (e.g., ladder, baseball bat) occasionally showed
+confusion depending on how individual users sketched them.
+ Overall, most misclassifications arose between visually similar categories rather than
+from random errors, indicating that the model successfully learns general object
+representations but struggles with subtle class distinctions inherent in the Quick,
+Draw! dataset.
+8
+
+Muhammad Sami Ul Basit AI600 – Deep Learning, Spring 2026
+Part E: Report and Rationale
+Architecture Selection Rationale
+Why this depth and width?
+The Champion architecture (784 → 512 → 256 → 128 → 128 → 64 → 15) was chosen
+based on the following reasoning:
+ Part A showed that wide but shallow networks memorise effectively but generalise
+poorly.
+ Part B showed that distributing capacity across multiple layers improves parameter
+efficiency and generalisation.
+ The gradually narrowing width mirrors the intuition of hierarchical compression:
+broad early layers capture diverse low-level features, while narrower later layers
+force the model to learn compact, discriminative representations.
+ With ∼570k parameters, the model remains well under the 3M parameter limit,
+leaving headroom for optimisation.
+Combating Overfitting
+The following techniques were applied:
+ Dropout Regularisation: Dropout layers between hidden layers prevent co-
+adaptation of neurons and were the most effective single technique.
+ Learning Rate Scheduling: Gradual learning rate decay produced smoother
+convergence and better late-epoch performance.
+ GELU Activation: Smoother gradient flow compared to ReLU, reducing dead-
+neuron risk in deep layers.
+ Weight Decay (L2): Tested but did not yield significant gains for this specific
+task.
+ Data Augmentation: Minor spatial perturbations were tested but produced
+limited improvement.
+Training and Validation Curves
+Figures 1, 2, and 3 illustrate the training and validation loss and accuracy curves for Part
+A, B, and C respectively.
+ Pancake models (Figure 1): Extremely high training accuracy with a large train–
+val gap, confirming overfitting from excessive width.
+ Tower models (Figure 2): More stable training curves and slightly better generali-
+sation relative to parameter count.
+ Champion variants (Figure 3): The most stable curves overall. The learning rate
+scheduler visibly helped validation accuracy continue improving in later epochs. The
+large train–val gap present in the Pancake models is substantially reduced.
+9
+
+Muhammad Sami Ul Basit AI600 – Deep Learning, Spring 2026
+Model Comparison Table
+Table 6: Summary comparison of Pancake, Tower, and Champion models
+Model Architecture Parameters Epochs Val. Acc.
+Pancake 784 → 2048 → 15 ∼1,635,343 25 77.36%
+Tower 784 → 512 → 256 → 128 →
+128 → 64 → 15
+∼570,703 25 77.15%
+Champion Same as Tower + Dropout,
+GELU, LR Scheduler
+∼570,703 35 ∼80.4%
+Overall Conclusion
+The experiments demonstrate several key insights:
+1. Width alone increases memorisation capacity but does not significantly improve
+generalisation.
+2. Depth enables hierarchical feature representations and is more parameter-efficient
+for image tasks.
+3. Regularisation and scheduling (especially dropout and learning rate decay) are
+critical for closing the train–validation accuracy gap.
+4. The Champion model, combining the best Tower architecture with these optimisation
+techniques, achieved the best overall performance ( ∼80.4% val. accuracy with only
+∼570k parameters).
+10
